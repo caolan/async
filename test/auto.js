@@ -378,6 +378,65 @@ describe('auto', () => {
         done();
     });
 
+    it('does not rescan the task graph for every completed deadlock check', (done) => {
+        var tasks = {};
+        var scans = 0;
+        for (var i = 0; i < 100; i++) {
+            tasks['task' + i] = callback => setImmediate(callback);
+        }
+        var graph = new Proxy(tasks, {
+            ownKeys(target) {
+                scans++;
+                return Reflect.ownKeys(target);
+            }
+        });
+        async.auto(graph, err => {
+            expect(err).to.equal(null);
+            expect(scans).to.be.at.most(3);
+            done();
+        });
+    });
+
+    it('preserves dependent order when building the deadlock graph', (done) => {
+        var order = [];
+        async.auto({
+            root: callback => callback(null, 'root'),
+            first: ['root', (results, callback) => {
+                order.push('first');
+                callback(null, results.root);
+            }],
+            second: ['root', (results, callback) => {
+                order.push('second');
+                callback(null, results.root);
+            }],
+            last: ['first', 'second', (results, callback) => {
+                order.push('last');
+                callback(null, results.first + results.second);
+            }]
+        }, (err, results) => {
+            expect(err).to.equal(null);
+            expect(order).to.eql(['first', 'second', 'last']);
+            expect(results.last).to.equal('rootroot');
+            done();
+        });
+    });
+
+    it('does not coerce dependency names during cycle detection', () => {
+        expect(() => async.auto({
+            1: callback => callback(),
+            child: [1, (results, callback) => callback()]
+        })).to.throw(/recursive dependency/);
+    });
+
+    it('continues to reject duplicate dependencies before starting tasks', () => {
+        var started = false;
+        expect(() => async.auto({
+            root: callback => { started = true; callback(); },
+            child: ['root', 'root', (results, callback) => callback()]
+        })).to.throw(/recursive dependency/);
+        expect(started).to.equal(false);
+    });
+
     // Issue 988 on github: https://github.com/caolan/async/issues/988
     it('auto stops running tasks on error', (done) => {
         async.auto({
