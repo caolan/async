@@ -23,6 +23,15 @@ describe('groupBy', function() {
             });
         });
 
+        it('groups values under the __proto__ key', (done) => {
+            async.groupBy(['a', 'b'], (val, next) => next(null, '__proto__'), (err, result) => {
+                expect(err).to.eql(null);
+                expect(Object.prototype.hasOwnProperty.call(result, '__proto__')).to.eql(true);
+                expect(result['__proto__']).to.eql(['a', 'b']);
+                done();
+            });
+        });
+
         it('error', (done) => {
             async.groupBy([1, 3, 2], (val, next) => {
                 if (val === 3) {
