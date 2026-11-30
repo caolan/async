@@ -346,6 +346,21 @@ describe('auto', () => {
         done();
     });
 
+    it('auto allows duplicate dependencies', (done) => {
+        async.auto({
+            task1(callback) {
+                callback(null, 1);
+            },
+            task2: ['task1', 'task1', function(results, callback) {
+                callback(null, results.task1 + 1);
+            }]
+        }, (err, results) => {
+            expect(err).to.equal(null);
+            expect(results).to.eql({ task1: 1, task2: 2 });
+            done();
+        });
+    });
+
     // Issue 263 on github: https://github.com/caolan/async/issues/263
     it('auto prevent dead-locks due to cyclic dependencies', (done) => {
         expect(() => {
