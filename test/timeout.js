@@ -3,6 +3,21 @@ var {expect} = require('chai');
 
 describe('timeout', () => {
 
+    it('preserves the receiver when called as a method', (done) => {
+        const receiver = {
+            value: 7,
+            read: async.timeout(function (increment, callback) {
+                callback(null, this.value + increment);
+            }, 100)
+        };
+
+        receiver.read(2, (err, result) => {
+            expect(err).to.not.exist;
+            expect(result).to.equal(9);
+            done();
+        });
+    });
+
     it('clears the timeout when the final callback throws', (done) => {
         const callbackError = new Error('callback failed');
         let calls = 0;
