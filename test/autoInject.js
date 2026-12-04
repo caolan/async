@@ -225,6 +225,33 @@ describe('autoInject', () => {
         })
     })
 
+    it('should work with a trailing comma after the last argument', done => {
+        // Built from source text so the trailing commas reach
+        // Function.prototype.toString unchanged by the test transpiler.
+        var fromSource = (src) => new Function('return ' + src)()
+        async.autoInject({
+            one: fromSource('(cb,) => cb(null, 1)'),
+            two: fromSource('(one, cb,) => cb(null, one + 1)'),
+            three: fromSource(`function (
+                one,
+                two,
+                cb,
+            ) {
+                cb(null, one + two)
+            }`),
+            four: fromSource(`({ four (
+                three,
+                cb,
+            ) {
+                cb(null, three + 1)
+            } }).four`)
+        }, (err, results) => {
+            expect(err).to.eql(null)
+            expect(results).to.eql({ one: 1, two: 2, three: 3, four: 4 })
+            done()
+        })
+    })
+
     it('should not be subject to ReDoS', () => {
         // This test will timeout if the bug is present.
         var someComments = 'text/*'.repeat(1000000)
