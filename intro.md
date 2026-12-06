@@ -194,7 +194,7 @@ function myFunction (args, outerCallback) {
 }
 ```
 
-Something happened in a waterfall where you want to skip the rest of the execution, so you call an outer callack.  However, Async will still wait for that inner `next` callback to be called, leaving some closure scope allocated.
+Something happened in a waterfall where you want to skip the rest of the execution, so you call an outer callback.  However, Async will still wait for that inner `next` callback to be called, leaving some closure scope allocated.
 
 As of version 3.0, calling any Async callback with `false` as the `error` argument cancels the flow: remaining work will be stopped or ignored, and the final callback will not run. Use `null` instead when a task succeeds and the flow should continue.
 
@@ -295,7 +295,7 @@ It is recommended to target ES2017 or higher in your `tsconfig.json`, so `async`
 ## Other Libraries
 
 * [`limiter`](https://www.npmjs.com/package/limiter) a package for rate-limiting based on requests per sec/hour.
-* [`neo-async`](https://www.npmjs.com/package/neo-async) an altername implementation of Async, focusing on speed.
+* [`neo-async`](https://www.npmjs.com/package/neo-async) an alternate implementation of Async, focusing on speed.
 * [`co-async`](https://www.npmjs.com/package/co-async) a library inspired by Async for use with [`co`](https://www.npmjs.com/package/co) and generator functions.
 *  [`promise-async`](https://www.npmjs.com/package/promise-async) a version of Async where all the methods are Promisified.
 * ['modern-async'](https://www.npmjs.com/package/modern-async) an alternative to Async using only async/await and promises.
