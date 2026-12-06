@@ -242,9 +242,9 @@ describe('queue', function(){
     // The original queue implementation allowed the concurrency to be changed only
     // on the same event loop during which a task was added to the queue. This
     // test attempts to be a more robust test.
-    // Start with a concurrency of 1. Wait until a leter event loop and change
+    // Start with a concurrency of 1. Wait until a later event loop and change
     // the concurrency to 2. Wait again for a later loop then verify the concurrency
-    // Repeat that one more time by chaning the concurrency to 5.
+    // Repeat that one more time by changing the concurrency to 5.
     it('changing concurrency', (done) => {
 
         var q = async.queue((task, callback) => {

@@ -165,7 +165,7 @@ describe("retry", () => {
         }));
     });
 
-    // note this is a synchronous test ensuring retry is synchrnous in the fastest (most straightforward) case
+    // note this is a synchronous test ensuring retry is synchronous in the fastest (most straightforward) case
     it('retry calls fn immediately and will call callback if successful', () => {
         function fn(callback) {
             callback(null, {a: 1});
