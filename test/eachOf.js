@@ -310,6 +310,13 @@ describe("eachOf", () => {
         }).to.throw(/concurrency limit/)
     });
 
+    it('forEachOfLimit rejects limits that cannot start iteration', () => {
+        [NaN, undefined].forEach((limit) => {
+            expect(() => async.forEachOfLimit([1], limit, () => {}, () => {}))
+                .to.throw(RangeError, /concurrency limit/);
+        });
+    });
+
     it('forEachOfLimit no limit', (done) => {
         var count = 0;
         async.forEachOfLimit(_.range(100), Infinity, (x, i, callback) => {
