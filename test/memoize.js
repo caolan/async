@@ -104,6 +104,24 @@ describe("memoize", () => {
         });
     });
 
+    for (const [label, wrap] of [['memoized', async.memoize], ['plain', fn => fn]]) {
+        it(`unmemoize preserves the receiver of a ${label} method`, (done) => {
+            const counter = {
+                value: 10,
+                add(amount, callback) {
+                    callback(null, this.value + amount);
+                }
+            };
+
+            const add = async.unmemoize(wrap(counter.add));
+            add.call(counter, 2, (err, result) => {
+                expect(err).to.equal(null);
+                expect(result).to.equal(12);
+                done();
+            });
+        });
+    }
+
     it('error', (done) => {
         var testerr = new Error('test');
         var fn = function (arg1, arg2, callback) {
